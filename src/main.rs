@@ -41,5 +41,5 @@ fn handle_connection(mut stream: TcpStream) {
         b"HTTP/1.1 404 Not Found\r\n\r\n"
     };
 
-    stream.write(response).unwrap();
+    stream.write_all(response).unwrap();
 }
