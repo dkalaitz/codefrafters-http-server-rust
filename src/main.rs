@@ -71,8 +71,9 @@ fn handle_connection(mut stream: TcpStream) {
     stream.write_all(&response).unwrap();
 }
 
-fn echo_endpoint(path_parameter: String) -> Response {
+fn echo_endpoint(url: String) -> Response {
 
+    let path_parameter = url.split("/").collect::<Vec<&str>>().last().unwrap().to_string();
     let mut headers: HashMap<String, String> = HashMap::new();
 
     headers.insert("Content-Type".to_string(), "text/html".to_string());
