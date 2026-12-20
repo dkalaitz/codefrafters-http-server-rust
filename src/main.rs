@@ -5,6 +5,9 @@ use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::net::TcpStream;
 use std::thread;
+use std::env;
+use std::fs::File;
+use std::fs;
 
 #[derive(Debug)]
 struct Request {
@@ -53,6 +56,7 @@ fn main() {
 }
 
 fn handle_connection(mut stream: TcpStream) {
+
     let mut buffer = [0u8; 512];
 
     let bytes_read = stream.read(&mut buffer).unwrap();
@@ -74,6 +78,8 @@ fn handle_connection(mut stream: TcpStream) {
         response = echo_endpoint(url_parts[1]).to_bytes();
     } else if url_parts[0] == "user-agent" {
         response = user_agent_endpoint(parsed_request.headers.get("user-agent")).to_bytes();
+    } else if url_parts[0] == "files" {
+        response = file_endpoint(url_parts[1]).to_bytes();
     } else {
         response = b"HTTP/1.1 404 Not Found\r\n\r\n".to_vec();
     }
@@ -143,4 +149,41 @@ fn user_agent_endpoint(user_agent_header: Option<&String>) -> Response {
     };
 
     response
+}
+
+fn file_endpoint(file: &str) -> Response {
+    let args: Vec<String> = env::args().collect();
+    let mut root_directory: String = String::new();
+
+    if args.len() == 2 && args[0] == "--directory" {
+        root_directory = args[1].clone();
+    }
+
+    let file_path = root_directory + "/" + file;
+
+    let mut headers: HashMap<String, String> = HashMap::new();
+
+    match fs::read(file_path) {
+        Ok(file) => {
+            headers.insert("Content-Type".to_string(), "application/octet-stream".to_string());
+            headers.insert("Content-Length".to_string(), file.len().to_string());
+             let response = Response {
+                status: "HTTP/1.1 200 OK".to_string(),
+                headers,
+                body: String::from_utf8(file).unwrap(),
+            };
+            response
+        }
+        Err(e) => {
+            let response = Response {
+                status: "HTTP/1.1 404 Not Found\r\n\r\n".to_string()
+                headers,
+                body: String::new()
+            }
+            return response;
+        }
+    }
+
+
+
 }
