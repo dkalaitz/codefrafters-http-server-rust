@@ -1,7 +1,29 @@
+use std::collections::HashMap;
 use std::io::{Read, Write};
 #[allow(unused_imports)]
 use std::net::TcpListener;
 use std::net::TcpStream;
+
+struct Response {
+    status: String,
+    headers: HashMap<String, String>,
+    body: String,
+}
+
+impl Response {
+    fn to_bytes(&self) -> Vec<u8> {
+        let mut response = format!("{}\r\n", self.status);
+
+        for (key, value) in &self.headers {
+            response.push_str(&format!("{}: {}\r\n", key, value));
+        }
+
+        response.push_str("\r\n");
+        response.push_str(&self.body);
+
+        response.into_bytes()
+    }
+}
 
 fn main() {
 
@@ -35,11 +57,31 @@ fn handle_connection(mut stream: TcpStream) {
 
     println!("url: {}", url);
 
-    let response: &[u8] = if url == "/" {
-        b"HTTP/1.1 200 OK\r\n\r\n"
-    } else {
-        b"HTTP/1.1 404 Not Found\r\n\r\n"
+    // let response: &[u8] = if url == "/" {
+    //     b"HTTP/1.1 200 OK\r\n\r\n"
+    // } else if url.starts_with("/echo") {
+    //     echo_endpoint(url).to_bytes()
+    // } else {
+    //     b"HTTP/1.1 404 Not Found\r\n\r\n"
+    // };
+
+    let response = echo_endpoint(url).to_bytes();
+
+    stream.write_all(&response).unwrap();
+}
+
+fn echo_endpoint(path_parameter: String) -> Response {
+
+    let mut headers: HashMap<String, String> = HashMap::new();
+
+    headers.insert("Content-Type".to_string(), "text/html".to_string());
+    headers.insert("Content-Length".to_string(),  path_parameter.len().to_string());
+
+    let echo_response = Response {
+        status: "HTTP/1.1 200 OK\r\n\r\n".to_string(),
+        headers,
+        body: String::from(path_parameter),
     };
 
-    stream.write_all(response).unwrap();
+    echo_response
 }
