@@ -59,7 +59,6 @@ fn handle_connection(mut stream: TcpStream) {
     println!("url: {}", url);
 
     let url_parts = url.split("/")
-        .filter(|part| !part.is_empty())
         .collect::<Vec<&str>>();
 
     println!("url_parts: {:?}", url_parts);
