@@ -64,8 +64,8 @@ fn handle_connection(mut stream: TcpStream) {
 
     let response: Vec<u8>;
 
-    if url_parts.len() >= 1 && url_parts[0] == "echo" {
-        response = echo_endpoint(url_parts[1]).to_bytes();
+    if url_parts[1] == "echo" {
+        response = echo_endpoint(url_parts[2]).to_bytes();
     } else {
         response = b"HTTP/1.1 404 Not Found\r\n\r\n".to_vec();
     }
