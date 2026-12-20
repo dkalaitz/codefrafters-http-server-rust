@@ -115,11 +115,14 @@ fn parse_request(request: Cow<str>) -> Request {
         }
     }
 
+    parts.next();
+    let body = parts.next().unwrap().to_string();
+
     Request {
         method,
         path,
         headers,
-        body: String::new()
+        body
     }
 }
 
