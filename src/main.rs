@@ -36,25 +36,6 @@ impl Response {
     }
 }
 
-impl Request {
-    fn to_bytes(&self) -> Vec<u8> {
-        let mut request = format!("{}", self.method);
-
-        request.push_str(&format!("{}", &self.path));
-
-        request.push_str("\r\n");
-
-        for (key, value) in &self.headers {
-            request.push_str(&format!("{}: {}\r\n", key, value));
-        }
-
-        request.push_str("\r\n");
-        request.push_str(&self.body);
-
-        request.into_bytes()
-    }
-}
-
 fn main() {
 
     let listener = TcpListener::bind("127.0.0.1:4221").unwrap();
@@ -84,7 +65,6 @@ fn handle_connection(mut stream: TcpStream) {
         .filter(|part| !part.is_empty())
         .collect::<Vec<&str>>();
 
-    println!("url_parts: {:?}", url_parts);
 
     let response: Vec<u8>;
 
@@ -145,8 +125,6 @@ fn echo_endpoint(path_parameter: &str) -> Response {
         headers,
         body: String::from(path_parameter),
     };
-
-    println!("{:?}", echo_response);
 
     echo_response
 }
