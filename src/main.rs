@@ -35,7 +35,7 @@ fn handle_connection(mut stream: TcpStream) {
 
     println!("url: {}", url);
 
-    let response: &[u8] = if url == "/index.html" {
+    let response: &[u8] = if url == "/" {
         b"HTTP/1.1 200 OK\r\n\r\n"
     } else {
         b"HTTP/1.1 404 Not Found\r\n\r\n"
