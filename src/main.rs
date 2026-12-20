@@ -38,7 +38,7 @@ fn handle_connection(mut stream: TcpStream) {
     let response: &[u8] = if url.eq("/index.html") {
         b"HTTP/1.1 200 OK\r\n\r\n"
     } else {
-        b"HTTP/1.1 404 NOT FOUND\r\n\r\n"
+        b"HTTP/1.1 404 Not Found\r\n\r\n"
     };
 
     stream.write(response).unwrap();
