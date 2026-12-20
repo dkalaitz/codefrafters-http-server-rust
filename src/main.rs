@@ -58,22 +58,23 @@ fn handle_connection(mut stream: TcpStream) {
 
     println!("url: {}", url);
 
-    // let response: &[u8] = if url == "/" {
-    //     b"HTTP/1.1 200 OK\r\n\r\n"
-    // } else if url.starts_with("/echo") {
-    //     echo_endpoint(url).to_bytes()
-    // } else {
-    //     b"HTTP/1.1 404 Not Found\r\n\r\n"
-    // };
+    let url_parts = url.split("/")
+        .filter(|part| !part.is_empty())
+        .collect::<Vec<&str>>();
 
-    let response = echo_endpoint(url).to_bytes();
+    let response: Vec<u8>;
+
+    if url_parts[0] == "echo" {
+        response = echo_endpoint(url_parts[1]).to_bytes();
+    } else {
+        response = b"HTTP/1.1 404 Not Found\r\n\r\n".to_vec();
+    }
 
     stream.write_all(&response).unwrap();
 }
 
-fn echo_endpoint(url: String) -> Response {
+fn echo_endpoint(path_parameter: &str) -> Response {
 
-    let path_parameter = url.split("/").collect::<Vec<&str>>().last().unwrap().to_string();
     let mut headers: HashMap<String, String> = HashMap::new();
 
     headers.insert("Content-Type".to_string(), "text/plain".to_string());
