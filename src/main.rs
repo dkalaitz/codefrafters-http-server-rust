@@ -59,13 +59,16 @@ fn handle_connection(mut stream: TcpStream) {
     println!("url: {}", url);
 
     let url_parts = url.split("/")
+        .filter(|part| !part.is_empty())
         .collect::<Vec<&str>>();
 
     println!("url_parts: {:?}", url_parts);
 
     let response: Vec<u8>;
 
-    if url_parts[1] == "echo" {
+    if url == "/" {
+        response = format!("HTTP/1.1 200 OK\r\n\r\n").as_bytes().to_vec();
+    } else if url_parts[1] == "echo" {
         response = echo_endpoint(url_parts[2]).to_bytes();
     } else {
         response = b"HTTP/1.1 404 Not Found\r\n\r\n".to_vec();
