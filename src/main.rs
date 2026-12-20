@@ -4,6 +4,7 @@ use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::net::TcpStream;
 
+#[derive(Debug)]
 struct Response {
     status: String,
     headers: HashMap<String, String>,
@@ -78,10 +79,12 @@ fn echo_endpoint(path_parameter: String) -> Response {
     headers.insert("Content-Length".to_string(),  path_parameter.len().to_string());
 
     let echo_response = Response {
-        status: "HTTP/1.1 200 OK\r\n\r\n".to_string(),
+        status: "HTTP/1.1 200 OK".to_string(),
         headers,
         body: String::from(path_parameter),
     };
+
+    println!("{:?}", echo_response);
 
     echo_response
 }
