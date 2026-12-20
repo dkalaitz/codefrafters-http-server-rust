@@ -176,14 +176,12 @@ fn file_endpoint(file: &str) -> Response {
         }
         Err(e) => {
             let response = Response {
-                status: "HTTP/1.1 404 Not Found\r\n\r\n".to_string()
+                status: "HTTP/1.1 404 Not Found\r\n\r\n".to_string(),
                 headers,
                 body: String::new()
-            }
+            };
             return response;
         }
     }
-
-
 
 }
