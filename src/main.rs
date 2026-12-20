@@ -209,7 +209,7 @@ fn file_post_endpoint(file: &str, body: String) -> Response {
         status: "HTTP/1.1 201 Created\r\n\r\n".to_string(),
         headers,
         body: String::new()
-    }
+    };
 
     response
 
