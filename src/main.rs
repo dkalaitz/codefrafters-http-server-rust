@@ -62,6 +62,8 @@ fn handle_connection(mut stream: TcpStream) {
         .filter(|part| !part.is_empty())
         .collect::<Vec<&str>>();
 
+    println!("url_parts: {:?}", url_parts);
+
     let response: Vec<u8>;
 
     if url_parts[1] == "echo" {
