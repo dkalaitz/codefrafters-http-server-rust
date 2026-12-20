@@ -92,7 +92,12 @@ fn handle_connection(mut stream: TcpStream) {
 }
 
 fn parse_request(request: Cow<str>) -> Request {
-    let mut lines = request.lines();
+
+    let (head, body) = request
+        .split_once("\r\n\r\n")
+        .unwrap_or((&request, ""));
+
+    let mut lines = head.lines();
 
     let request_line = lines.next().unwrap();
     let mut parts = request_line.split_whitespace();
@@ -115,13 +120,11 @@ fn parse_request(request: Cow<str>) -> Request {
         }
     }
 
-    let body = parts.next().unwrap().to_string();
-
     Request {
         method,
         path,
         headers,
-        body
+        body: body.to_string(),
     }
 }
 
