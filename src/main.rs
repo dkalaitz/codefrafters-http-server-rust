@@ -155,8 +155,8 @@ fn file_endpoint(file: &str) -> Response {
     let args: Vec<String> = env::args().collect();
     let mut root_directory: String = String::new();
 
-    if args.len() == 2 && args[0] == "--directory" {
-        root_directory = args[1].clone();
+    if args.len() == 3 && args[1] == "--directory" {
+        root_directory = args[2].clone();
     }
 
     let file_path = root_directory + "/" + file;
