@@ -76,7 +76,7 @@ fn echo_endpoint(url: String) -> Response {
     let path_parameter = url.split("/").collect::<Vec<&str>>().last().unwrap().to_string();
     let mut headers: HashMap<String, String> = HashMap::new();
 
-    headers.insert("Content-Type".to_string(), "text/html".to_string());
+    headers.insert("Content-Type".to_string(), "text/plain".to_string());
     headers.insert("Content-Length".to_string(),  path_parameter.len().to_string());
 
     let echo_response = Response {
