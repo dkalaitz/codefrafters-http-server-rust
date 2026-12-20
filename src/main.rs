@@ -161,6 +161,8 @@ fn file_endpoint(file: &str) -> Response {
 
     let file_path = root_directory + "/" + file;
 
+    println!("{}", file_path);
+
     let mut headers: HashMap<String, String> = HashMap::new();
 
     match fs::read(file_path) {
