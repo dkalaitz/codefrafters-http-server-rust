@@ -79,7 +79,11 @@ fn handle_connection(mut stream: TcpStream) {
     } else if url_parts[0] == "user-agent" {
         response = user_agent_endpoint(parsed_request.headers.get("user-agent")).to_bytes();
     } else if url_parts[0] == "files" {
-        response = file_endpoint(url_parts[1]).to_bytes();
+        if parsed_request.method == "POST" {
+            response = file_post_endpoint(url_parts[1], parsed_request.body).to_bytes();
+        } else {
+            response = file_get_endpoint(url_parts[1]).to_bytes();
+        }
     } else {
         response = b"HTTP/1.1 404 Not Found\r\n\r\n".to_vec();
     }
@@ -151,7 +155,7 @@ fn user_agent_endpoint(user_agent_header: Option<&String>) -> Response {
     response
 }
 
-fn file_endpoint(file: &str) -> Response {
+fn file_get_endpoint(file: &str) -> Response {
     let args: Vec<String> = env::args().collect();
     let mut root_directory: String = String::new();
 
@@ -160,8 +164,6 @@ fn file_endpoint(file: &str) -> Response {
     }
 
     let file_path = root_directory + "/" + file;
-
-    println!("{}", file_path);
 
     let mut headers: HashMap<String, String> = HashMap::new();
 
@@ -182,8 +184,33 @@ fn file_endpoint(file: &str) -> Response {
                 headers,
                 body: String::new()
             };
-            return response;
+            response
         }
     }
+}
+
+fn file_post_endpoint(file: &str, body: String) -> Response {
+    let args: Vec<String> = env::args().collect();
+    let mut root_directory: String = String::new();
+
+    if args.len() == 3 && args[1] == "--directory" {
+        root_directory = args[2].clone();
+    }
+
+    let file_path = root_directory + "/" + file;
+
+    let mut file = File::create(file_path).unwrap();
+
+    file.write(body.as_bytes()).unwrap();
+
+    let mut headers: HashMap<String, String> = HashMap::new();
+
+    let response = Response {
+        status: "HTTP/1.1 201 Created\r\n\r\n".to_string(),
+        headers,
+        body: String::new()
+    }
+
+    response
 
 }
