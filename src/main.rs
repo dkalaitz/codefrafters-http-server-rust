@@ -152,6 +152,7 @@ fn echo_endpoint(path_parameter: &str, request_headers: &HashMap<String, String>
 
     if !headers.contains_key("accept-encoding") {
         headers.insert("Content-Length".to_string(),  path_parameter.len().to_string());
+        body = String::from(path_parameter);
     }
 
     let echo_response = Response {
