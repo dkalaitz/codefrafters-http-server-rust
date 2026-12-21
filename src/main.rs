@@ -147,6 +147,7 @@ fn echo_endpoint(path_parameter: &str, request_headers: &HashMap<String, String>
     if headers.contains_key("accept-encoding")
         && is_encoding_header_valid(headers.get("Content-Encoding").unwrap()) {
         body = String::from(path_parameter);
+        headers.insert("Content-Length".to_string(),  path_parameter.len().to_string());
     }
 
     if !headers.contains_key("accept-encoding") {
