@@ -139,7 +139,9 @@ fn echo_endpoint(path_parameter: &str, request_headers: &HashMap<String, String>
 
     headers.insert("Content-Type".to_string(), "text/plain".to_string());
     if let Some(encoding) = request_headers.get("accept-encoding") {
-        if let Some((key, value)) = compress::get_content_encoding_header(encoding) {
+        let encodings: Vec<&str> = encoding.split(",").collect();
+        if let Some((key, value))
+            = compress::get_content_encoding_header(encodings) {
             headers.insert(key, value);
         }
     }
