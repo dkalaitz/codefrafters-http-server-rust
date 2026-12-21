@@ -85,39 +85,46 @@ fn main() {
 
 fn handle_connection(mut stream: TcpStream) {
 
-    let mut buffer = [0u8; 512];
+    loop {
+        let mut buffer = [0u8; 512];
 
-    let bytes_read = stream.read(&mut buffer).unwrap();
+        let bytes_read = match stream.read(&mut buffer) {
+            Ok(0) => break,
+            Ok(n) => n,
+            Err(_) => break,
+        };
+        
+        let request = String::from_utf8_lossy(&buffer[..bytes_read]);
 
-    let request = String::from_utf8_lossy(&buffer[..bytes_read]);
+        let parsed_request = parse_request(request);
+        println!("{:?}", parsed_request);
 
-    let parsed_request = parse_request(request);
-    println!("{:?}", parsed_request);
-
-    let url_parts = parsed_request.path.split("/")
-        .filter(|part| !part.is_empty())
-        .collect::<Vec<&str>>();
+        let url_parts = parsed_request.path.split("/")
+            .filter(|part| !part.is_empty())
+            .collect::<Vec<&str>>();
 
 
-    let response: Vec<u8>;
+        let response: Vec<u8>;
 
-    if parsed_request.path == "/" {
-        response = b"HTTP/1.1 200 OK\r\n\r\n".to_vec();
-    } else if url_parts[0] == "echo" {
-        response = echo_endpoint(url_parts[1], &parsed_request.headers).to_bytes();
-    } else if url_parts[0] == "user-agent" {
-        response = user_agent_endpoint(parsed_request.headers.get("user-agent")).to_bytes();
-    } else if url_parts[0] == "files" {
-        if parsed_request.method == "POST" {
-            response = file_post_endpoint(url_parts[1], parsed_request.body).to_bytes();
+        if parsed_request.path == "/" {
+            response = b"HTTP/1.1 200 OK\r\n\r\n".to_vec();
+        } else if url_parts[0] == "echo" {
+            response = echo_endpoint(url_parts[1], &parsed_request.headers).to_bytes();
+        } else if url_parts[0] == "user-agent" {
+            response = user_agent_endpoint(parsed_request.headers.get("user-agent")).to_bytes();
+        } else if url_parts[0] == "files" {
+            if parsed_request.method == "POST" {
+                response = file_post_endpoint(url_parts[1], parsed_request.body).to_bytes();
+            } else {
+                response = file_get_endpoint(url_parts[1]).to_bytes();
+            }
         } else {
-            response = file_get_endpoint(url_parts[1]).to_bytes();
+            response = b"HTTP/1.1 404 Not Found\r\n\r\n".to_vec();
         }
-    } else {
-        response = b"HTTP/1.1 404 Not Found\r\n\r\n".to_vec();
-    }
 
-    stream.write_all(&response).unwrap();
+        stream.write_all(&response).unwrap();
+
+    }
 }
 
 fn parse_request(request: Cow<str>) -> Request {
