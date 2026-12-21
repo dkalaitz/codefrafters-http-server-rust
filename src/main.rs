@@ -150,6 +150,8 @@ fn echo_endpoint(path_parameter: &str, request_headers: &HashMap<String, String>
         body,
     };
 
+    println!("{:?}", echo_response);
+
     echo_response
 }
 
