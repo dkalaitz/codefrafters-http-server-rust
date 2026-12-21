@@ -10,6 +10,7 @@ use std::thread;
 use std::env;
 use std::fs::File;
 use std::fs;
+use crate::compress::is_encoding_header_valid;
 
 #[derive(Debug)]
 struct Request {
@@ -142,6 +143,10 @@ fn echo_endpoint(path_parameter: &str, request_headers: &HashMap<String, String>
         if let Some((key, value)) = compress::get_content_encoding_header(encoding) {
             headers.insert(key, value);
         }
+    }
+
+    if headers.contains_key("accept-encoding")
+        && is_encoding_header_valid(headers.get("Content-Encoding").unwrap()) {
         body = String::from(path_parameter);
     }
 

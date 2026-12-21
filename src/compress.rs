@@ -7,3 +7,10 @@ pub fn get_content_encoding_header(accept_encoding_header: &str) -> Option<(Stri
         None
     }
 }
+
+pub fn is_encoding_header_valid(accept_encoding_header: &str) -> bool {
+    if (accept_encoding_header == "gzip") {
+        return true;
+    }
+    false
+}
