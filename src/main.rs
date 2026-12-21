@@ -98,11 +98,6 @@ fn handle_connection(mut stream: TcpStream) {
 
         let parsed_request = parse_request(request);
         println!("{:?}", parsed_request);
-        if let Some(connection_header_value) = parsed_request.headers.get("Connection") {
-            if connection_header_value.eq_ignore_ascii_case("close") {
-                break;
-            }
-        }
 
         let url_parts = parsed_request.path.split("/")
             .filter(|part| !part.is_empty())
@@ -129,6 +124,11 @@ fn handle_connection(mut stream: TcpStream) {
 
         stream.write_all(&response).unwrap();
 
+        if let Some(connection_header_value) = parsed_request.headers.get(&"Connection".to_ascii_lowercase()) {
+            if connection_header_value.eq_ignore_ascii_case("close") {
+                break;
+            }
+        }
     }
 }
 
