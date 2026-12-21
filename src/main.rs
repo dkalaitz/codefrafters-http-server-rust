@@ -1,3 +1,5 @@
+mod compress;
+
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::io::{Read, Write};
@@ -73,9 +75,9 @@ fn handle_connection(mut stream: TcpStream) {
     let response: Vec<u8>;
 
     if parsed_request.path == "/" {
-        response = format!("HTTP/1.1 200 OK\r\n\r\n").as_bytes().to_vec();
+        response = b"HTTP/1.1 200 OK\r\n\r\n".to_vec();
     } else if url_parts[0] == "echo" {
-        response = echo_endpoint(url_parts[1]).to_bytes();
+        response = echo_endpoint(url_parts[1], &parsed_request.headers).to_bytes();
     } else if url_parts[0] == "user-agent" {
         response = user_agent_endpoint(parsed_request.headers.get("user-agent")).to_bytes();
     } else if url_parts[0] == "files" {
@@ -128,12 +130,15 @@ fn parse_request(request: Cow<str>) -> Request {
     }
 }
 
-fn echo_endpoint(path_parameter: &str) -> Response {
+fn echo_endpoint(path_parameter: &str, request_headers: &HashMap<String, String>) -> Response {
 
     let mut headers: HashMap<String, String> = HashMap::new();
 
     headers.insert("Content-Type".to_string(), "text/plain".to_string());
     headers.insert("Content-Length".to_string(),  path_parameter.len().to_string());
+    if request_headers.contains_key("Content-Encoding") {
+        headers.insert("Accept-Encoding".to_string(), "gzip".to_string());
+    }
 
     let echo_response = Response {
         status: "HTTP/1.1 200 OK".to_string(),
