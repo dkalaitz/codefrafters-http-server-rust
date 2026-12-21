@@ -161,7 +161,7 @@ fn echo_endpoint(path_parameter: &str, request_headers: &HashMap<String, String>
             }
         };
 
-        headers.insert("Content-Length".to_string(), body.len().to_string(), );
+        headers.insert("Content-Length".to_string(), body.len().to_string());
     }
 
     let echo_response = Response {
