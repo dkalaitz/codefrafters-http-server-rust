@@ -29,16 +29,41 @@ struct Response {
 
 impl Response {
     fn to_bytes(&self) -> Vec<u8> {
+        let mut headers = self.headers.clone();
+
+        let body_bytes = if headers
+            .get("Content-Encoding")
+            .is_some_and(|encoding| encoding == "gzip")
+        {
+            match compress::gzip_compress(&self.body) {
+                Ok(compressed) => compressed,
+                Err(_) => {
+                    headers.remove("Content-Encoding");
+                    self.body.as_bytes().to_vec()
+                }
+            }
+        } else {
+            self.body.as_bytes().to_vec()
+        };
+
+        headers.insert(
+            "Content-Length".to_string(),
+            body_bytes.len().to_string(),
+        );
+
         let mut response = format!("{}\r\n", self.status);
 
-        for (key, value) in &self.headers {
+        for (key, value) in &headers {
             response.push_str(&format!("{}: {}\r\n", key, value));
         }
 
         response.push_str("\r\n");
-        response.push_str(&self.body);
 
-        response.into_bytes()
+        let mut response_bytes = response.into_bytes();
+
+        response_bytes.extend_from_slice(&body_bytes);
+
+        response_bytes
     }
 }
 
