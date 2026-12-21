@@ -151,7 +151,15 @@ fn echo_endpoint(path_parameter: &str, request_headers: &HashMap<String, String>
         .get("Content-Encoding")
         .is_some_and(|encoding| is_encoding_header_valid(encoding))
     {
-        body = String::from(path_parameter);
+        let body = String::from(path_parameter);
+
+        let body = match compress::gzip_compress(&body) {
+            Ok(value) => value,
+            Err(_) => {
+                headers.remove("Content-Encoding");
+                body.into_bytes()
+            }
+        };
 
         headers.insert("Content-Length".to_string(), body.len().to_string(), );
     }
