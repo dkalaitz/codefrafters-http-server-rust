@@ -133,6 +133,7 @@ fn parse_request(request: Cow<str>) -> Request {
 fn echo_endpoint(path_parameter: &str, request_headers: &HashMap<String, String>) -> Response {
 
     let mut headers: HashMap<String, String> = HashMap::new();
+    print!("{:?}", request_headers);
 
     headers.insert("Content-Type".to_string(), "text/plain".to_string());
     headers.insert("Content-Length".to_string(),  path_parameter.len().to_string());
