@@ -93,11 +93,16 @@ fn handle_connection(mut stream: TcpStream) {
             Ok(n) => n,
             Err(_) => break,
         };
-        
+
         let request = String::from_utf8_lossy(&buffer[..bytes_read]);
 
         let parsed_request = parse_request(request);
         println!("{:?}", parsed_request);
+        if let Some(connection_header_value) = parsed_request.headers.get("Connection") {
+            if connection_header_value.eq_ignore_ascii_case("close") {
+                break;
+            }
+        }
 
         let url_parts = parsed_request.path.split("/")
             .filter(|part| !part.is_empty())
