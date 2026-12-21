@@ -24,7 +24,7 @@ struct Request {
 struct Response {
     status: String,
     headers: HashMap<String, String>,
-    body: String,
+    body: Vec<u8>,
 }
 
 impl Response {
@@ -36,7 +36,6 @@ impl Response {
         }
 
         response.push_str("\r\n");
-        response.push_str(&self.body);
 
         response.into_bytes()
     }
@@ -146,28 +145,32 @@ fn echo_endpoint(path_parameter: &str, request_headers: &HashMap<String, String>
         }
     }
 
-    if !headers.contains_key("accept-encoding")
-        || headers
-        .get("Content-Encoding")
-        .is_some_and(|encoding| is_encoding_header_valid(encoding))
-    {
-        let body = String::from(path_parameter);
+    let mut body = String::from(path_parameter);
 
-        let body = match compress::gzip_compress(&body) {
-            Ok(value) => value,
+    let response_body = if headers
+        .get("Content-Encoding")
+        .is_some_and(|encoding| encoding == "gzip")
+    {
+        match compress::gzip_compress(&body) {
+            Ok(compressed) => compressed,
             Err(_) => {
                 headers.remove("Content-Encoding");
                 body.into_bytes()
             }
-        };
+        }
+    } else {
+        body.into_bytes()
+    };
 
-        headers.insert("Content-Length".to_string(), body.len().to_string());
-    }
+    headers.insert(
+        "Content-Length".to_string(),
+        response_body.len().to_string(),
+    );
 
     let echo_response = Response {
         status: "HTTP/1.1 200 OK".to_string(),
         headers,
-        body,
+        body: response_body,
     };
 
     println!("{:?}", echo_response);
@@ -185,7 +188,7 @@ fn user_agent_endpoint(user_agent_header: Option<&String>) -> Response {
     let response = Response {
         status: "HTTP/1.1 200 OK".to_string(),
         headers,
-        body: String::from(user_agent_header.unwrap()),
+        body: user_agent_header.unwrap().as_bytes().to_vec(),
     };
 
     response
@@ -210,7 +213,7 @@ fn file_get_endpoint(file: &str) -> Response {
              let response = Response {
                 status: "HTTP/1.1 200 OK".to_string(),
                 headers,
-                body: String::from_utf8(file).unwrap(),
+                body: file,
             };
             response
         }
@@ -218,7 +221,7 @@ fn file_get_endpoint(file: &str) -> Response {
             let response = Response {
                 status: "HTTP/1.1 404 Not Found\r\n\r\n".to_string(),
                 headers,
-                body: String::new()
+                body: Vec::new(),
             };
             response
         }
@@ -244,7 +247,7 @@ fn file_post_endpoint(file: &str, body: String) -> Response {
     let response = Response {
         status: "HTTP/1.1 201 Created\r\n\r\n".to_string(),
         headers,
-        body: String::new()
+        body: Vec::new(),
     };
 
     response
