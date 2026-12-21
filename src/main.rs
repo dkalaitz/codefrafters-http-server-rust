@@ -66,6 +66,7 @@ fn handle_connection(mut stream: TcpStream) {
     let request = String::from_utf8_lossy(&buffer[..bytes_read]);
 
     let parsed_request = parse_request(request);
+    println!("{:?}", parsed_request);
 
     let url_parts = parsed_request.path.split("/")
         .filter(|part| !part.is_empty())
@@ -133,7 +134,6 @@ fn parse_request(request: Cow<str>) -> Request {
 fn echo_endpoint(path_parameter: &str, request_headers: &HashMap<String, String>) -> Response {
 
     let mut headers: HashMap<String, String> = HashMap::new();
-    print!("{:?}", request_headers);
 
     headers.insert("Content-Type".to_string(), "text/plain".to_string());
     headers.insert("Content-Length".to_string(),  path_parameter.len().to_string());
