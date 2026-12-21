@@ -160,7 +160,6 @@ fn parse_request(request: Cow<str>) -> Request {
 fn echo_endpoint(path_parameter: &str, request_headers: &HashMap<String, String>) -> Response {
 
     let mut headers: HashMap<String, String> = HashMap::new();
-    let mut body = String::new();
 
     headers.insert("Content-Type".to_string(), "text/plain".to_string());
     if let Some(encoding) = request_headers.get("accept-encoding") {
@@ -171,29 +170,14 @@ fn echo_endpoint(path_parameter: &str, request_headers: &HashMap<String, String>
         }
     }
 
-    if !headers.contains_key("accept-encoding")
-        || headers
-        .get("Content-Encoding")
-        .is_some_and(|encoding| is_encoding_header_valid(encoding))
-    {
-        let body = String::from(path_parameter);
-
-        let body = match compress::gzip_compress(&body) {
-            Ok(value) => value,
-            Err(_) => {
-                headers.remove("Content-Encoding");
-                body.into_bytes()
-            }
-        };
-
-        headers.insert("Content-Length".to_string(), body.len().to_string());
-    }
+    let body = String::from(path_parameter);
 
     let echo_response = Response {
         status: "HTTP/1.1 200 OK".to_string(),
         headers,
         body,
     };
+
 
     println!("{:?}", echo_response);
 
