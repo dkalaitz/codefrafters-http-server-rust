@@ -122,12 +122,17 @@ fn handle_connection(mut stream: TcpStream) {
             response = b"HTTP/1.1 404 Not Found\r\n\r\n".to_vec();
         }
 
-        stream.write_all(&response).unwrap();
-
+        let mut connection_close = false;
         if let Some(connection_header_value) = parsed_request.headers.get(&"Connection".to_ascii_lowercase()) {
             if connection_header_value.eq_ignore_ascii_case("close") {
-                break;
+                connection_close = true;
             }
+        }
+
+        stream.write_all(&response).unwrap();
+
+        if connection_close {
+            break;
         }
     }
 }
