@@ -84,7 +84,6 @@ fn main() {
 }
 
 fn handle_connection(mut stream: TcpStream) {
-
     loop {
         let mut buffer = [0u8; 512];
 
@@ -95,41 +94,59 @@ fn handle_connection(mut stream: TcpStream) {
         };
 
         let request = String::from_utf8_lossy(&buffer[..bytes_read]);
-
         let parsed_request = parse_request(request);
-        println!("{:?}", parsed_request);
 
-        let url_parts = parsed_request.path.split("/")
+        let url_parts: Vec<&str> = parsed_request.path
+            .split('/')
             .filter(|part| !part.is_empty())
-            .collect::<Vec<&str>>();
+            .collect();
 
+        let connection_close = parsed_request.headers
+            .get("connection")
+            .is_some_and(|value| value.eq_ignore_ascii_case("close"));
 
-        let response: Vec<u8>;
+        let mut response = match url_parts.as_slice() {
+            [] => Response {
+                status: "HTTP/1.1 200 OK".to_string(),
+                headers: HashMap::new(),
+                body: String::new(),
+            },
 
-        if parsed_request.path == "/" {
-            response = b"HTTP/1.1 200 OK\r\n\r\n".to_vec();
-        } else if url_parts[0] == "echo" {
-            response = echo_endpoint(url_parts[1], &parsed_request.headers).to_bytes();
-        } else if url_parts[0] == "user-agent" {
-            response = user_agent_endpoint(parsed_request.headers.get("user-agent")).to_bytes();
-        } else if url_parts[0] == "files" {
-            if parsed_request.method == "POST" {
-                response = file_post_endpoint(url_parts[1], parsed_request.body).to_bytes();
-            } else {
-                response = file_get_endpoint(url_parts[1]).to_bytes();
+            ["echo", value] => {
+                echo_endpoint(value, &parsed_request.headers)
             }
-        } else {
-            response = b"HTTP/1.1 404 Not Found\r\n\r\n".to_vec();
+
+            ["user-agent"] => {
+                user_agent_endpoint(
+                    parsed_request.headers.get("user-agent")
+                )
+            }
+
+            ["files", filename] => {
+                if parsed_request.method == "POST" {
+                    file_post_endpoint(filename, parsed_request.body)
+                } else {
+                    file_get_endpoint(filename)
+                }
+            }
+
+            _ => Response {
+                status: "HTTP/1.1 404 Not Found".to_string(),
+                headers: HashMap::new(),
+                body: String::new(),
+            },
+        };
+
+        if connection_close {
+            response.headers.insert(
+                "Connection".to_string(),
+                "close".to_string(),
+            );
         }
 
-        let mut connection_close = false;
-        if let Some(connection_header_value) = parsed_request.headers.get(&"Connection".to_ascii_lowercase()) {
-            if connection_header_value.eq_ignore_ascii_case("close") {
-                connection_close = true;
-            }
+        if stream.write_all(&response.to_bytes()).is_err() {
+            break;
         }
-
-        stream.write_all(&response).unwrap();
 
         if connection_close {
             break;
